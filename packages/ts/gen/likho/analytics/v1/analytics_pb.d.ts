@@ -313,11 +313,32 @@ export declare type GetBreakdownRequest = Message<"likho.analytics.v1.GetBreakdo
   by: Dimension;
 
   /**
-   * At most this many rows, largest first; 0 = 50, at most 500.
+   * At most this many rows; 0 = 50, at most 500.
    *
    * @generated from field: uint32 limit = 5;
    */
   limit: number;
+
+  /**
+   * Rows to skip first: the page.
+   *
+   * @generated from field: uint32 offset = 6;
+   */
+  offset: number;
+
+  /**
+   * The order; unspecified = calls, largest first (with ascending false).
+   *
+   * @generated from field: likho.analytics.v1.SortBy sort = 7;
+   */
+  sort: SortBy;
+
+  /**
+   * Smallest first. Ties are broken by the key, A to Z.
+   *
+   * @generated from field: bool ascending = 8;
+   */
+  ascending: boolean;
 };
 
 /**
@@ -386,6 +407,13 @@ export declare type GetBreakdownResponse = Message<"likho.analytics.v1.GetBreakd
    * @generated from field: repeated likho.analytics.v1.Row rows = 1;
    */
   rows: Row[];
+
+  /**
+   * How many rows there are in all (every key in the window), for paging.
+   *
+   * @generated from field: uint64 total = 2;
+   */
+  total: bigint;
 };
 
 /**
@@ -393,6 +421,83 @@ export declare type GetBreakdownResponse = Message<"likho.analytics.v1.GetBreakd
  * Use `create(GetBreakdownResponseSchema)` to create a new message.
  */
 export declare const GetBreakdownResponseSchema: GenMessage<GetBreakdownResponse>;
+
+/**
+ * @generated from message likho.analytics.v1.ListCallsRequest
+ */
+export declare type ListCallsRequest = Message<"likho.analytics.v1.ListCallsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: likho.analytics.v1.Window window = 2;
+   */
+  window?: Window | undefined;
+
+  /**
+   * @generated from field: likho.analytics.v1.Facts facts = 3;
+   */
+  facts?: Facts | undefined;
+
+  /**
+   * The order; unspecified = call time.
+   *
+   * @generated from field: likho.analytics.v1.SortBy sort = 4;
+   */
+  sort: SortBy;
+
+  /**
+   * Oldest, smallest or A first. Ties are broken by call time, newest first.
+   *
+   * @generated from field: bool ascending = 5;
+   */
+  ascending: boolean;
+
+  /**
+   * At most this many calls; 0 = 50, at most 500.
+   *
+   * @generated from field: uint32 limit = 6;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: uint32 offset = 7;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message likho.analytics.v1.ListCallsRequest.
+ * Use `create(ListCallsRequestSchema)` to create a new message.
+ */
+export declare const ListCallsRequestSchema: GenMessage<ListCallsRequest>;
+
+/**
+ * @generated from message likho.analytics.v1.ListCallsResponse
+ */
+export declare type ListCallsResponse = Message<"likho.analytics.v1.ListCallsResponse"> & {
+  /**
+   * The page's recordings, in order.
+   *
+   * @generated from field: repeated string recording_ids = 1;
+   */
+  recordingIds: string[];
+
+  /**
+   * How many calls there are in all, for paging.
+   *
+   * @generated from field: uint64 total = 2;
+   */
+  total: bigint;
+};
+
+/**
+ * Describes the message likho.analytics.v1.ListCallsResponse.
+ * Use `create(ListCallsResponseSchema)` to create a new message.
+ */
+export declare const ListCallsResponseSchema: GenMessage<ListCallsResponse>;
 
 /**
  * @generated from enum likho.analytics.v1.Metric
@@ -529,6 +634,90 @@ export enum Dimension {
 export declare const DimensionSchema: GenEnum<Dimension>;
 
 /**
+ * The order of a breakdown's rows or of a list of calls.
+ *
+ * @generated from enum likho.analytics.v1.SortBy
+ */
+export enum SortBy {
+  /**
+   * A breakdown: by calls. A list of calls: by call time.
+   *
+   * @generated from enum value: SORT_BY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The breakdown's key (agent, campaign, ...).
+   *
+   * @generated from enum value: SORT_BY_KEY = 1;
+   */
+  KEY = 1,
+
+  /**
+   * @generated from enum value: SORT_BY_CALLS = 2;
+   */
+  CALLS = 2,
+
+  /**
+   * Minutes transcribed (a breakdown) or the call's length (a list of calls).
+   *
+   * @generated from enum value: SORT_BY_MINUTES = 3;
+   */
+  MINUTES = 3,
+
+  /**
+   * @generated from enum value: SORT_BY_ANALYSED = 4;
+   */
+  ANALYSED = 4,
+
+  /**
+   * The mean score (a breakdown) or the call's score (a list of calls); calls without one come last.
+   *
+   * @generated from enum value: SORT_BY_SCORE = 5;
+   */
+  SCORE = 5,
+
+  /**
+   * @generated from enum value: SORT_BY_NEGATIVE = 6;
+   */
+  NEGATIVE = 6,
+
+  /**
+   * A list of calls only.
+   *
+   * @generated from enum value: SORT_BY_CALL_TIME = 7;
+   */
+  CALL_TIME = 7,
+
+  /**
+   * @generated from enum value: SORT_BY_NAME = 8;
+   */
+  NAME = 8,
+
+  /**
+   * @generated from enum value: SORT_BY_AGENT = 9;
+   */
+  AGENT = 9,
+
+  /**
+   * @generated from enum value: SORT_BY_CAMPAIGN = 10;
+   */
+  CAMPAIGN = 10,
+
+  /**
+   * The customer's mood; calls without one come last.
+   *
+   * @generated from enum value: SORT_BY_SENTIMENT = 11;
+   */
+  SENTIMENT = 11,
+}
+
+/**
+ * Describes the enum likho.analytics.v1.SortBy.
+ */
+export declare const SortBySchema: GenEnum<SortBy>;
+
+/**
  * Owned by likho-analytics: the numbers behind the calls. It keeps every event of the platform
  * in ClickHouse and answers what happened in a window - how many calls, how many minutes, how
  * fast, in which languages, by whom, and what the model made of them.
@@ -565,6 +754,16 @@ export declare const AnalyticsService: GenService<{
     methodKind: "unary";
     input: typeof GetBreakdownRequestSchema;
     output: typeof GetBreakdownResponseSchema;
+  },
+  /**
+   * The window's calls, one page at a time, in the order asked for: a list of recordings.
+   *
+   * @generated from rpc likho.analytics.v1.AnalyticsService.ListCalls
+   */
+  listCalls: {
+    methodKind: "unary";
+    input: typeof ListCallsRequestSchema;
+    output: typeof ListCallsResponseSchema;
   },
 }>;
 
