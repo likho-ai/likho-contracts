@@ -36,6 +36,21 @@ class Dimension(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     DIMENSION_LANGUAGE: _ClassVar[Dimension]
     DIMENSION_SENTIMENT: _ClassVar[Dimension]
     DIMENSION_SOURCE: _ClassVar[Dimension]
+
+class SortBy(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SORT_BY_UNSPECIFIED: _ClassVar[SortBy]
+    SORT_BY_KEY: _ClassVar[SortBy]
+    SORT_BY_CALLS: _ClassVar[SortBy]
+    SORT_BY_MINUTES: _ClassVar[SortBy]
+    SORT_BY_ANALYSED: _ClassVar[SortBy]
+    SORT_BY_SCORE: _ClassVar[SortBy]
+    SORT_BY_NEGATIVE: _ClassVar[SortBy]
+    SORT_BY_CALL_TIME: _ClassVar[SortBy]
+    SORT_BY_NAME: _ClassVar[SortBy]
+    SORT_BY_AGENT: _ClassVar[SortBy]
+    SORT_BY_CAMPAIGN: _ClassVar[SortBy]
+    SORT_BY_SENTIMENT: _ClassVar[SortBy]
 METRIC_UNSPECIFIED: Metric
 METRIC_CALLS: Metric
 METRIC_TRANSCRIBED: Metric
@@ -54,6 +69,18 @@ DIMENSION_DISPOSITION: Dimension
 DIMENSION_LANGUAGE: Dimension
 DIMENSION_SENTIMENT: Dimension
 DIMENSION_SOURCE: Dimension
+SORT_BY_UNSPECIFIED: SortBy
+SORT_BY_KEY: SortBy
+SORT_BY_CALLS: SortBy
+SORT_BY_MINUTES: SortBy
+SORT_BY_ANALYSED: SortBy
+SORT_BY_SCORE: SortBy
+SORT_BY_NEGATIVE: SortBy
+SORT_BY_CALL_TIME: SortBy
+SORT_BY_NAME: SortBy
+SORT_BY_AGENT: SortBy
+SORT_BY_CAMPAIGN: SortBy
+SORT_BY_SENTIMENT: SortBy
 
 class Window(_message.Message):
     __slots__ = ("since", "until")
@@ -152,18 +179,24 @@ class GetTimeseriesResponse(_message.Message):
     def __init__(self, points: _Optional[_Iterable[_Union[Point, _Mapping]]] = ...) -> None: ...
 
 class GetBreakdownRequest(_message.Message):
-    __slots__ = ("workspace_id", "window", "facts", "by", "limit")
+    __slots__ = ("workspace_id", "window", "facts", "by", "limit", "offset", "sort", "ascending")
     WORKSPACE_ID_FIELD_NUMBER: _ClassVar[int]
     WINDOW_FIELD_NUMBER: _ClassVar[int]
     FACTS_FIELD_NUMBER: _ClassVar[int]
     BY_FIELD_NUMBER: _ClassVar[int]
     LIMIT_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    SORT_FIELD_NUMBER: _ClassVar[int]
+    ASCENDING_FIELD_NUMBER: _ClassVar[int]
     workspace_id: str
     window: Window
     facts: Facts
     by: Dimension
     limit: int
-    def __init__(self, workspace_id: _Optional[str] = ..., window: _Optional[_Union[Window, _Mapping]] = ..., facts: _Optional[_Union[Facts, _Mapping]] = ..., by: _Optional[_Union[Dimension, str]] = ..., limit: _Optional[int] = ...) -> None: ...
+    offset: int
+    sort: SortBy
+    ascending: bool
+    def __init__(self, workspace_id: _Optional[str] = ..., window: _Optional[_Union[Window, _Mapping]] = ..., facts: _Optional[_Union[Facts, _Mapping]] = ..., by: _Optional[_Union[Dimension, str]] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., sort: _Optional[_Union[SortBy, str]] = ..., ascending: _Optional[bool] = ...) -> None: ...
 
 class Row(_message.Message):
     __slots__ = ("key", "calls", "transcribed", "minutes", "analysed", "score", "negative")
@@ -184,7 +217,35 @@ class Row(_message.Message):
     def __init__(self, key: _Optional[str] = ..., calls: _Optional[int] = ..., transcribed: _Optional[int] = ..., minutes: _Optional[float] = ..., analysed: _Optional[int] = ..., score: _Optional[float] = ..., negative: _Optional[int] = ...) -> None: ...
 
 class GetBreakdownResponse(_message.Message):
-    __slots__ = ("rows",)
+    __slots__ = ("rows", "total")
     ROWS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
     rows: _containers.RepeatedCompositeFieldContainer[Row]
-    def __init__(self, rows: _Optional[_Iterable[_Union[Row, _Mapping]]] = ...) -> None: ...
+    total: int
+    def __init__(self, rows: _Optional[_Iterable[_Union[Row, _Mapping]]] = ..., total: _Optional[int] = ...) -> None: ...
+
+class ListCallsRequest(_message.Message):
+    __slots__ = ("workspace_id", "window", "facts", "sort", "ascending", "limit", "offset")
+    WORKSPACE_ID_FIELD_NUMBER: _ClassVar[int]
+    WINDOW_FIELD_NUMBER: _ClassVar[int]
+    FACTS_FIELD_NUMBER: _ClassVar[int]
+    SORT_FIELD_NUMBER: _ClassVar[int]
+    ASCENDING_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    workspace_id: str
+    window: Window
+    facts: Facts
+    sort: SortBy
+    ascending: bool
+    limit: int
+    offset: int
+    def __init__(self, workspace_id: _Optional[str] = ..., window: _Optional[_Union[Window, _Mapping]] = ..., facts: _Optional[_Union[Facts, _Mapping]] = ..., sort: _Optional[_Union[SortBy, str]] = ..., ascending: _Optional[bool] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ...) -> None: ...
+
+class ListCallsResponse(_message.Message):
+    __slots__ = ("recording_ids", "total")
+    RECORDING_IDS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    recording_ids: _containers.RepeatedScalarFieldContainer[str]
+    total: int
+    def __init__(self, recording_ids: _Optional[_Iterable[str]] = ..., total: _Optional[int] = ...) -> None: ...

@@ -8,20 +8,20 @@ managed:
 plugins:
   # TypeScript (likho-api, connectors, web): messages and service descriptors for Connect / gRPC.
   # JavaScript with type declarations, so the package is used as it is, without a build step.
-  - remote: buf.build/bufbuild/es
+  - remote: buf.build/bufbuild/es:v2.16.0
     out: packages/ts/gen
     opt: [target=js+dts, import_extension=js]
   # Python (likho-transcription, likho-language)
-  - remote: buf.build/protocolbuffers/python
+  - remote: buf.build/protocolbuffers/python:v36.2
     out: packages/python/src
-  - remote: buf.build/protocolbuffers/pyi
+  - remote: buf.build/protocolbuffers/pyi:v36.2
     out: packages/python/src
   - remote: buf.build/grpc/python
     out: packages/python/src
   # Go (likho-media, likho-search): module github.com/likho-ai/likho-contracts/packages/go
-  - remote: buf.build/protocolbuffers/go
+  - remote: buf.build/protocolbuffers/go:v1.36.12
     out: packages/go/gen
     opt: [paths=source_relative]
-  - remote: buf.build/connectrpc/go
+  - remote: buf.build/connectrpc/go:v1.19.1
     out: packages/go/gen
     opt: [paths=source_relative]
