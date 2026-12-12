@@ -32,6 +32,11 @@ class AnalyticsServiceStub:
                 request_serializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownRequest.SerializeToString,
                 response_deserializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownResponse.FromString,
                 _registered_method=True)
+        self.ListCalls = channel.unary_unary(
+                '/likho.analytics.v1.AnalyticsService/ListCalls',
+                request_serializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsRequest.SerializeToString,
+                response_deserializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsResponse.FromString,
+                _registered_method=True)
 
 
 class AnalyticsServiceServicer:
@@ -61,6 +66,13 @@ class AnalyticsServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListCalls(self, request, context):
+        """The window's calls, one page at a time, in the order asked for: a list of recordings.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_AnalyticsServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -78,6 +90,11 @@ def add_AnalyticsServiceServicer_to_server(servicer, server):
                     servicer.GetBreakdown,
                     request_deserializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownRequest.FromString,
                     response_serializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownResponse.SerializeToString,
+            ),
+            'ListCalls': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListCalls,
+                    request_deserializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsRequest.FromString,
+                    response_serializer=likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -164,6 +181,33 @@ class AnalyticsService:
             '/likho.analytics.v1.AnalyticsService/GetBreakdown',
             likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownRequest.SerializeToString,
             likho_dot_analytics_dot_v1_dot_analytics__pb2.GetBreakdownResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListCalls(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/likho.analytics.v1.AnalyticsService/ListCalls',
+            likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsRequest.SerializeToString,
+            likho_dot_analytics_dot_v1_dot_analytics__pb2.ListCallsResponse.FromString,
             options,
             channel_credentials,
             insecure,

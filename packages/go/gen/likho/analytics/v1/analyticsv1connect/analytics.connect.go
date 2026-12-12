@@ -42,6 +42,9 @@ const (
 	// AnalyticsServiceGetBreakdownProcedure is the fully-qualified name of the AnalyticsService's
 	// GetBreakdown RPC.
 	AnalyticsServiceGetBreakdownProcedure = "/likho.analytics.v1.AnalyticsService/GetBreakdown"
+	// AnalyticsServiceListCallsProcedure is the fully-qualified name of the AnalyticsService's
+	// ListCalls RPC.
+	AnalyticsServiceListCallsProcedure = "/likho.analytics.v1.AnalyticsService/ListCalls"
 )
 
 // AnalyticsServiceClient is a client for the likho.analytics.v1.AnalyticsService service.
@@ -52,6 +55,8 @@ type AnalyticsServiceClient interface {
 	GetTimeseries(context.Context, *connect.Request[v1.GetTimeseriesRequest]) (*connect.Response[v1.GetTimeseriesResponse], error)
 	// The window's calls split by agent, campaign, disposition, language or sentiment: a table.
 	GetBreakdown(context.Context, *connect.Request[v1.GetBreakdownRequest]) (*connect.Response[v1.GetBreakdownResponse], error)
+	// The window's calls, one page at a time, in the order asked for: a list of recordings.
+	ListCalls(context.Context, *connect.Request[v1.ListCallsRequest]) (*connect.Response[v1.ListCallsResponse], error)
 }
 
 // NewAnalyticsServiceClient constructs a client for the likho.analytics.v1.AnalyticsService
@@ -83,6 +88,12 @@ func NewAnalyticsServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(analyticsServiceMethods.ByName("GetBreakdown")),
 			connect.WithClientOptions(opts...),
 		),
+		listCalls: connect.NewClient[v1.ListCallsRequest, v1.ListCallsResponse](
+			httpClient,
+			baseURL+AnalyticsServiceListCallsProcedure,
+			connect.WithSchema(analyticsServiceMethods.ByName("ListCalls")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -91,6 +102,7 @@ type analyticsServiceClient struct {
 	getOverview   *connect.Client[v1.GetOverviewRequest, v1.GetOverviewResponse]
 	getTimeseries *connect.Client[v1.GetTimeseriesRequest, v1.GetTimeseriesResponse]
 	getBreakdown  *connect.Client[v1.GetBreakdownRequest, v1.GetBreakdownResponse]
+	listCalls     *connect.Client[v1.ListCallsRequest, v1.ListCallsResponse]
 }
 
 // GetOverview calls likho.analytics.v1.AnalyticsService.GetOverview.
@@ -108,6 +120,11 @@ func (c *analyticsServiceClient) GetBreakdown(ctx context.Context, req *connect.
 	return c.getBreakdown.CallUnary(ctx, req)
 }
 
+// ListCalls calls likho.analytics.v1.AnalyticsService.ListCalls.
+func (c *analyticsServiceClient) ListCalls(ctx context.Context, req *connect.Request[v1.ListCallsRequest]) (*connect.Response[v1.ListCallsResponse], error) {
+	return c.listCalls.CallUnary(ctx, req)
+}
+
 // AnalyticsServiceHandler is an implementation of the likho.analytics.v1.AnalyticsService service.
 type AnalyticsServiceHandler interface {
 	// The window's totals: one card each on a dashboard.
@@ -116,6 +133,8 @@ type AnalyticsServiceHandler interface {
 	GetTimeseries(context.Context, *connect.Request[v1.GetTimeseriesRequest]) (*connect.Response[v1.GetTimeseriesResponse], error)
 	// The window's calls split by agent, campaign, disposition, language or sentiment: a table.
 	GetBreakdown(context.Context, *connect.Request[v1.GetBreakdownRequest]) (*connect.Response[v1.GetBreakdownResponse], error)
+	// The window's calls, one page at a time, in the order asked for: a list of recordings.
+	ListCalls(context.Context, *connect.Request[v1.ListCallsRequest]) (*connect.Response[v1.ListCallsResponse], error)
 }
 
 // NewAnalyticsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -143,6 +162,12 @@ func NewAnalyticsServiceHandler(svc AnalyticsServiceHandler, opts ...connect.Han
 		connect.WithSchema(analyticsServiceMethods.ByName("GetBreakdown")),
 		connect.WithHandlerOptions(opts...),
 	)
+	analyticsServiceListCallsHandler := connect.NewUnaryHandler(
+		AnalyticsServiceListCallsProcedure,
+		svc.ListCalls,
+		connect.WithSchema(analyticsServiceMethods.ByName("ListCalls")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/likho.analytics.v1.AnalyticsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AnalyticsServiceGetOverviewProcedure:
@@ -151,6 +176,8 @@ func NewAnalyticsServiceHandler(svc AnalyticsServiceHandler, opts ...connect.Han
 			analyticsServiceGetTimeseriesHandler.ServeHTTP(w, r)
 		case AnalyticsServiceGetBreakdownProcedure:
 			analyticsServiceGetBreakdownHandler.ServeHTTP(w, r)
+		case AnalyticsServiceListCallsProcedure:
+			analyticsServiceListCallsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -170,4 +197,8 @@ func (UnimplementedAnalyticsServiceHandler) GetTimeseries(context.Context, *conn
 
 func (UnimplementedAnalyticsServiceHandler) GetBreakdown(context.Context, *connect.Request[v1.GetBreakdownRequest]) (*connect.Response[v1.GetBreakdownResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("likho.analytics.v1.AnalyticsService.GetBreakdown is not implemented"))
+}
+
+func (UnimplementedAnalyticsServiceHandler) ListCalls(context.Context, *connect.Request[v1.ListCallsRequest]) (*connect.Response[v1.ListCallsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("likho.analytics.v1.AnalyticsService.ListCalls is not implemented"))
 }

@@ -196,6 +196,89 @@ func (Dimension) EnumDescriptor() ([]byte, []int) {
 	return file_likho_analytics_v1_analytics_proto_rawDescGZIP(), []int{2}
 }
 
+// The order of a breakdown's rows or of a list of calls.
+type SortBy int32
+
+const (
+	// A breakdown: by calls. A list of calls: by call time.
+	SortBy_SORT_BY_UNSPECIFIED SortBy = 0
+	// The breakdown's key (agent, campaign, ...).
+	SortBy_SORT_BY_KEY   SortBy = 1
+	SortBy_SORT_BY_CALLS SortBy = 2
+	// Minutes transcribed (a breakdown) or the call's length (a list of calls).
+	SortBy_SORT_BY_MINUTES  SortBy = 3
+	SortBy_SORT_BY_ANALYSED SortBy = 4
+	// The mean score (a breakdown) or the call's score (a list of calls); calls without one come last.
+	SortBy_SORT_BY_SCORE    SortBy = 5
+	SortBy_SORT_BY_NEGATIVE SortBy = 6
+	// A list of calls only.
+	SortBy_SORT_BY_CALL_TIME SortBy = 7
+	SortBy_SORT_BY_NAME      SortBy = 8
+	SortBy_SORT_BY_AGENT     SortBy = 9
+	SortBy_SORT_BY_CAMPAIGN  SortBy = 10
+	// The customer's mood; calls without one come last.
+	SortBy_SORT_BY_SENTIMENT SortBy = 11
+)
+
+// Enum value maps for SortBy.
+var (
+	SortBy_name = map[int32]string{
+		0:  "SORT_BY_UNSPECIFIED",
+		1:  "SORT_BY_KEY",
+		2:  "SORT_BY_CALLS",
+		3:  "SORT_BY_MINUTES",
+		4:  "SORT_BY_ANALYSED",
+		5:  "SORT_BY_SCORE",
+		6:  "SORT_BY_NEGATIVE",
+		7:  "SORT_BY_CALL_TIME",
+		8:  "SORT_BY_NAME",
+		9:  "SORT_BY_AGENT",
+		10: "SORT_BY_CAMPAIGN",
+		11: "SORT_BY_SENTIMENT",
+	}
+	SortBy_value = map[string]int32{
+		"SORT_BY_UNSPECIFIED": 0,
+		"SORT_BY_KEY":         1,
+		"SORT_BY_CALLS":       2,
+		"SORT_BY_MINUTES":     3,
+		"SORT_BY_ANALYSED":    4,
+		"SORT_BY_SCORE":       5,
+		"SORT_BY_NEGATIVE":    6,
+		"SORT_BY_CALL_TIME":   7,
+		"SORT_BY_NAME":        8,
+		"SORT_BY_AGENT":       9,
+		"SORT_BY_CAMPAIGN":    10,
+		"SORT_BY_SENTIMENT":   11,
+	}
+)
+
+func (x SortBy) Enum() *SortBy {
+	p := new(SortBy)
+	*p = x
+	return p
+}
+
+func (x SortBy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SortBy) Descriptor() protoreflect.EnumDescriptor {
+	return file_likho_analytics_v1_analytics_proto_enumTypes[3].Descriptor()
+}
+
+func (SortBy) Type() protoreflect.EnumType {
+	return &file_likho_analytics_v1_analytics_proto_enumTypes[3]
+}
+
+func (x SortBy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SortBy.Descriptor instead.
+func (SortBy) EnumDescriptor() ([]byte, []int) {
+	return file_likho_analytics_v1_analytics_proto_rawDescGZIP(), []int{3}
+}
+
 // A window of call time: since is included, until is not. Both are required.
 type Window struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -780,8 +863,14 @@ type GetBreakdownRequest struct {
 	Window      *Window                `protobuf:"bytes,2,opt,name=window,proto3" json:"window,omitempty"`
 	Facts       *Facts                 `protobuf:"bytes,3,opt,name=facts,proto3" json:"facts,omitempty"`
 	By          Dimension              `protobuf:"varint,4,opt,name=by,proto3,enum=likho.analytics.v1.Dimension" json:"by,omitempty"`
-	// At most this many rows, largest first; 0 = 50, at most 500.
-	Limit         uint32 `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	// At most this many rows; 0 = 50, at most 500.
+	Limit uint32 `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	// Rows to skip first: the page.
+	Offset uint32 `protobuf:"varint,6,opt,name=offset,proto3" json:"offset,omitempty"`
+	// The order; unspecified = calls, largest first (with ascending false).
+	Sort SortBy `protobuf:"varint,7,opt,name=sort,proto3,enum=likho.analytics.v1.SortBy" json:"sort,omitempty"`
+	// Smallest first. Ties are broken by the key, A to Z.
+	Ascending     bool `protobuf:"varint,8,opt,name=ascending,proto3" json:"ascending,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -849,6 +938,27 @@ func (x *GetBreakdownRequest) GetLimit() uint32 {
 		return x.Limit
 	}
 	return 0
+}
+
+func (x *GetBreakdownRequest) GetOffset() uint32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *GetBreakdownRequest) GetSort() SortBy {
+	if x != nil {
+		return x.Sort
+	}
+	return SortBy_SORT_BY_UNSPECIFIED
+}
+
+func (x *GetBreakdownRequest) GetAscending() bool {
+	if x != nil {
+		return x.Ascending
+	}
+	return false
 }
 
 // One row of a breakdown.
@@ -947,8 +1057,10 @@ func (x *Row) GetNegative() uint64 {
 }
 
 type GetBreakdownResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Rows          []*Row                 `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Rows  []*Row                 `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	// How many rows there are in all (every key in the window), for paging.
+	Total         uint64 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -988,6 +1100,162 @@ func (x *GetBreakdownResponse) GetRows() []*Row {
 		return x.Rows
 	}
 	return nil
+}
+
+func (x *GetBreakdownResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ListCallsRequest struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	Window      *Window                `protobuf:"bytes,2,opt,name=window,proto3" json:"window,omitempty"`
+	Facts       *Facts                 `protobuf:"bytes,3,opt,name=facts,proto3" json:"facts,omitempty"`
+	// The order; unspecified = call time.
+	Sort SortBy `protobuf:"varint,4,opt,name=sort,proto3,enum=likho.analytics.v1.SortBy" json:"sort,omitempty"`
+	// Oldest, smallest or A first. Ties are broken by call time, newest first.
+	Ascending bool `protobuf:"varint,5,opt,name=ascending,proto3" json:"ascending,omitempty"`
+	// At most this many calls; 0 = 50, at most 500.
+	Limit         uint32 `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        uint32 `protobuf:"varint,7,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCallsRequest) Reset() {
+	*x = ListCallsRequest{}
+	mi := &file_likho_analytics_v1_analytics_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCallsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCallsRequest) ProtoMessage() {}
+
+func (x *ListCallsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_likho_analytics_v1_analytics_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCallsRequest.ProtoReflect.Descriptor instead.
+func (*ListCallsRequest) Descriptor() ([]byte, []int) {
+	return file_likho_analytics_v1_analytics_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListCallsRequest) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+func (x *ListCallsRequest) GetWindow() *Window {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *ListCallsRequest) GetFacts() *Facts {
+	if x != nil {
+		return x.Facts
+	}
+	return nil
+}
+
+func (x *ListCallsRequest) GetSort() SortBy {
+	if x != nil {
+		return x.Sort
+	}
+	return SortBy_SORT_BY_UNSPECIFIED
+}
+
+func (x *ListCallsRequest) GetAscending() bool {
+	if x != nil {
+		return x.Ascending
+	}
+	return false
+}
+
+func (x *ListCallsRequest) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListCallsRequest) GetOffset() uint32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListCallsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The page's recordings, in order.
+	RecordingIds []string `protobuf:"bytes,1,rep,name=recording_ids,json=recordingIds,proto3" json:"recording_ids,omitempty"`
+	// How many calls there are in all, for paging.
+	Total         uint64 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCallsResponse) Reset() {
+	*x = ListCallsResponse{}
+	mi := &file_likho_analytics_v1_analytics_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCallsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCallsResponse) ProtoMessage() {}
+
+func (x *ListCallsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_likho_analytics_v1_analytics_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCallsResponse.ProtoReflect.Descriptor instead.
+func (*ListCallsResponse) Descriptor() ([]byte, []int) {
+	return file_likho_analytics_v1_analytics_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListCallsResponse) GetRecordingIds() []string {
+	if x != nil {
+		return x.RecordingIds
+	}
+	return nil
+}
+
+func (x *ListCallsResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
 }
 
 var File_likho_analytics_v1_analytics_proto protoreflect.FileDescriptor
@@ -1035,13 +1303,16 @@ const file_likho_analytics_v1_analytics_proto_rawDesc = "" +
 	"\x02at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x01R\x05value\"J\n" +
 	"\x15GetTimeseriesResponse\x121\n" +
-	"\x06points\x18\x01 \x03(\v2\x19.likho.analytics.v1.PointR\x06points\"\xe2\x01\n" +
+	"\x06points\x18\x01 \x03(\v2\x19.likho.analytics.v1.PointR\x06points\"\xc8\x02\n" +
 	"\x13GetBreakdownRequest\x12!\n" +
 	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x122\n" +
 	"\x06window\x18\x02 \x01(\v2\x1a.likho.analytics.v1.WindowR\x06window\x12/\n" +
 	"\x05facts\x18\x03 \x01(\v2\x19.likho.analytics.v1.FactsR\x05facts\x12-\n" +
 	"\x02by\x18\x04 \x01(\x0e2\x1d.likho.analytics.v1.DimensionR\x02by\x12\x14\n" +
-	"\x05limit\x18\x05 \x01(\rR\x05limit\"\xb7\x01\n" +
+	"\x05limit\x18\x05 \x01(\rR\x05limit\x12\x16\n" +
+	"\x06offset\x18\x06 \x01(\rR\x06offset\x12.\n" +
+	"\x04sort\x18\a \x01(\x0e2\x1a.likho.analytics.v1.SortByR\x04sort\x12\x1c\n" +
+	"\tascending\x18\b \x01(\bR\tascending\"\xb7\x01\n" +
 	"\x03Row\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05calls\x18\x02 \x01(\x04R\x05calls\x12 \n" +
@@ -1049,9 +1320,21 @@ const file_likho_analytics_v1_analytics_proto_rawDesc = "" +
 	"\aminutes\x18\x04 \x01(\x01R\aminutes\x12\x1a\n" +
 	"\banalysed\x18\x05 \x01(\x04R\banalysed\x12\x14\n" +
 	"\x05score\x18\x06 \x01(\x01R\x05score\x12\x1a\n" +
-	"\bnegative\x18\a \x01(\x04R\bnegative\"C\n" +
+	"\bnegative\x18\a \x01(\x04R\bnegative\"Y\n" +
 	"\x14GetBreakdownResponse\x12+\n" +
-	"\x04rows\x18\x01 \x03(\v2\x17.likho.analytics.v1.RowR\x04rows*\xb6\x01\n" +
+	"\x04rows\x18\x01 \x03(\v2\x17.likho.analytics.v1.RowR\x04rows\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"\x96\x02\n" +
+	"\x10ListCallsRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x122\n" +
+	"\x06window\x18\x02 \x01(\v2\x1a.likho.analytics.v1.WindowR\x06window\x12/\n" +
+	"\x05facts\x18\x03 \x01(\v2\x19.likho.analytics.v1.FactsR\x05facts\x12.\n" +
+	"\x04sort\x18\x04 \x01(\x0e2\x1a.likho.analytics.v1.SortByR\x04sort\x12\x1c\n" +
+	"\tascending\x18\x05 \x01(\bR\tascending\x12\x14\n" +
+	"\x05limit\x18\x06 \x01(\rR\x05limit\x12\x16\n" +
+	"\x06offset\x18\a \x01(\rR\x06offset\"N\n" +
+	"\x11ListCallsResponse\x12#\n" +
+	"\rrecording_ids\x18\x01 \x03(\tR\frecordingIds\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total*\xb6\x01\n" +
 	"\x06Metric\x12\x16\n" +
 	"\x12METRIC_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMETRIC_CALLS\x10\x01\x12\x16\n" +
@@ -1073,11 +1356,26 @@ const file_likho_analytics_v1_analytics_proto_rawDesc = "" +
 	"\x15DIMENSION_DISPOSITION\x10\x03\x12\x16\n" +
 	"\x12DIMENSION_LANGUAGE\x10\x04\x12\x17\n" +
 	"\x13DIMENSION_SENTIMENT\x10\x05\x12\x14\n" +
-	"\x10DIMENSION_SOURCE\x10\x062\xbb\x02\n" +
+	"\x10DIMENSION_SOURCE\x10\x06*\x82\x02\n" +
+	"\x06SortBy\x12\x17\n" +
+	"\x13SORT_BY_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vSORT_BY_KEY\x10\x01\x12\x11\n" +
+	"\rSORT_BY_CALLS\x10\x02\x12\x13\n" +
+	"\x0fSORT_BY_MINUTES\x10\x03\x12\x14\n" +
+	"\x10SORT_BY_ANALYSED\x10\x04\x12\x11\n" +
+	"\rSORT_BY_SCORE\x10\x05\x12\x14\n" +
+	"\x10SORT_BY_NEGATIVE\x10\x06\x12\x15\n" +
+	"\x11SORT_BY_CALL_TIME\x10\a\x12\x10\n" +
+	"\fSORT_BY_NAME\x10\b\x12\x11\n" +
+	"\rSORT_BY_AGENT\x10\t\x12\x14\n" +
+	"\x10SORT_BY_CAMPAIGN\x10\n" +
+	"\x12\x15\n" +
+	"\x11SORT_BY_SENTIMENT\x10\v2\x95\x03\n" +
 	"\x10AnalyticsService\x12^\n" +
 	"\vGetOverview\x12&.likho.analytics.v1.GetOverviewRequest\x1a'.likho.analytics.v1.GetOverviewResponse\x12d\n" +
 	"\rGetTimeseries\x12(.likho.analytics.v1.GetTimeseriesRequest\x1a).likho.analytics.v1.GetTimeseriesResponse\x12a\n" +
-	"\fGetBreakdown\x12'.likho.analytics.v1.GetBreakdownRequest\x1a(.likho.analytics.v1.GetBreakdownResponseB\xe6\x01\n" +
+	"\fGetBreakdown\x12'.likho.analytics.v1.GetBreakdownRequest\x1a(.likho.analytics.v1.GetBreakdownResponse\x12X\n" +
+	"\tListCalls\x12$.likho.analytics.v1.ListCallsRequest\x1a%.likho.analytics.v1.ListCallsResponseB\xe6\x01\n" +
 	"\x16com.likho.analytics.v1B\x0eAnalyticsProtoP\x01ZRgithub.com/likho-ai/likho-contracts/packages/go/gen/likho/analytics/v1;analyticsv1\xa2\x02\x03LAX\xaa\x02\x12Likho.Analytics.V1\xca\x02\x12Likho\\Analytics\\V1\xe2\x02\x1eLikho\\Analytics\\V1\\GPBMetadata\xea\x02\x14Likho::Analytics::V1b\x06proto3"
 
 var (
@@ -1092,55 +1390,64 @@ func file_likho_analytics_v1_analytics_proto_rawDescGZIP() []byte {
 	return file_likho_analytics_v1_analytics_proto_rawDescData
 }
 
-var file_likho_analytics_v1_analytics_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_likho_analytics_v1_analytics_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_likho_analytics_v1_analytics_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_likho_analytics_v1_analytics_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_likho_analytics_v1_analytics_proto_goTypes = []any{
 	(Metric)(0),                   // 0: likho.analytics.v1.Metric
 	(Bucket)(0),                   // 1: likho.analytics.v1.Bucket
 	(Dimension)(0),                // 2: likho.analytics.v1.Dimension
-	(*Window)(nil),                // 3: likho.analytics.v1.Window
-	(*Facts)(nil),                 // 4: likho.analytics.v1.Facts
-	(*GetOverviewRequest)(nil),    // 5: likho.analytics.v1.GetOverviewRequest
-	(*Overview)(nil),              // 6: likho.analytics.v1.Overview
-	(*Count)(nil),                 // 7: likho.analytics.v1.Count
-	(*GetOverviewResponse)(nil),   // 8: likho.analytics.v1.GetOverviewResponse
-	(*GetTimeseriesRequest)(nil),  // 9: likho.analytics.v1.GetTimeseriesRequest
-	(*Point)(nil),                 // 10: likho.analytics.v1.Point
-	(*GetTimeseriesResponse)(nil), // 11: likho.analytics.v1.GetTimeseriesResponse
-	(*GetBreakdownRequest)(nil),   // 12: likho.analytics.v1.GetBreakdownRequest
-	(*Row)(nil),                   // 13: likho.analytics.v1.Row
-	(*GetBreakdownResponse)(nil),  // 14: likho.analytics.v1.GetBreakdownResponse
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(SortBy)(0),                   // 3: likho.analytics.v1.SortBy
+	(*Window)(nil),                // 4: likho.analytics.v1.Window
+	(*Facts)(nil),                 // 5: likho.analytics.v1.Facts
+	(*GetOverviewRequest)(nil),    // 6: likho.analytics.v1.GetOverviewRequest
+	(*Overview)(nil),              // 7: likho.analytics.v1.Overview
+	(*Count)(nil),                 // 8: likho.analytics.v1.Count
+	(*GetOverviewResponse)(nil),   // 9: likho.analytics.v1.GetOverviewResponse
+	(*GetTimeseriesRequest)(nil),  // 10: likho.analytics.v1.GetTimeseriesRequest
+	(*Point)(nil),                 // 11: likho.analytics.v1.Point
+	(*GetTimeseriesResponse)(nil), // 12: likho.analytics.v1.GetTimeseriesResponse
+	(*GetBreakdownRequest)(nil),   // 13: likho.analytics.v1.GetBreakdownRequest
+	(*Row)(nil),                   // 14: likho.analytics.v1.Row
+	(*GetBreakdownResponse)(nil),  // 15: likho.analytics.v1.GetBreakdownResponse
+	(*ListCallsRequest)(nil),      // 16: likho.analytics.v1.ListCallsRequest
+	(*ListCallsResponse)(nil),     // 17: likho.analytics.v1.ListCallsResponse
+	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
 }
 var file_likho_analytics_v1_analytics_proto_depIdxs = []int32{
-	15, // 0: likho.analytics.v1.Window.since:type_name -> google.protobuf.Timestamp
-	15, // 1: likho.analytics.v1.Window.until:type_name -> google.protobuf.Timestamp
-	3,  // 2: likho.analytics.v1.GetOverviewRequest.window:type_name -> likho.analytics.v1.Window
-	4,  // 3: likho.analytics.v1.GetOverviewRequest.facts:type_name -> likho.analytics.v1.Facts
-	7,  // 4: likho.analytics.v1.Overview.sentiments:type_name -> likho.analytics.v1.Count
-	7,  // 5: likho.analytics.v1.Overview.languages:type_name -> likho.analytics.v1.Count
-	6,  // 6: likho.analytics.v1.GetOverviewResponse.overview:type_name -> likho.analytics.v1.Overview
-	3,  // 7: likho.analytics.v1.GetTimeseriesRequest.window:type_name -> likho.analytics.v1.Window
-	4,  // 8: likho.analytics.v1.GetTimeseriesRequest.facts:type_name -> likho.analytics.v1.Facts
+	18, // 0: likho.analytics.v1.Window.since:type_name -> google.protobuf.Timestamp
+	18, // 1: likho.analytics.v1.Window.until:type_name -> google.protobuf.Timestamp
+	4,  // 2: likho.analytics.v1.GetOverviewRequest.window:type_name -> likho.analytics.v1.Window
+	5,  // 3: likho.analytics.v1.GetOverviewRequest.facts:type_name -> likho.analytics.v1.Facts
+	8,  // 4: likho.analytics.v1.Overview.sentiments:type_name -> likho.analytics.v1.Count
+	8,  // 5: likho.analytics.v1.Overview.languages:type_name -> likho.analytics.v1.Count
+	7,  // 6: likho.analytics.v1.GetOverviewResponse.overview:type_name -> likho.analytics.v1.Overview
+	4,  // 7: likho.analytics.v1.GetTimeseriesRequest.window:type_name -> likho.analytics.v1.Window
+	5,  // 8: likho.analytics.v1.GetTimeseriesRequest.facts:type_name -> likho.analytics.v1.Facts
 	0,  // 9: likho.analytics.v1.GetTimeseriesRequest.metric:type_name -> likho.analytics.v1.Metric
 	1,  // 10: likho.analytics.v1.GetTimeseriesRequest.bucket:type_name -> likho.analytics.v1.Bucket
-	15, // 11: likho.analytics.v1.Point.at:type_name -> google.protobuf.Timestamp
-	10, // 12: likho.analytics.v1.GetTimeseriesResponse.points:type_name -> likho.analytics.v1.Point
-	3,  // 13: likho.analytics.v1.GetBreakdownRequest.window:type_name -> likho.analytics.v1.Window
-	4,  // 14: likho.analytics.v1.GetBreakdownRequest.facts:type_name -> likho.analytics.v1.Facts
+	18, // 11: likho.analytics.v1.Point.at:type_name -> google.protobuf.Timestamp
+	11, // 12: likho.analytics.v1.GetTimeseriesResponse.points:type_name -> likho.analytics.v1.Point
+	4,  // 13: likho.analytics.v1.GetBreakdownRequest.window:type_name -> likho.analytics.v1.Window
+	5,  // 14: likho.analytics.v1.GetBreakdownRequest.facts:type_name -> likho.analytics.v1.Facts
 	2,  // 15: likho.analytics.v1.GetBreakdownRequest.by:type_name -> likho.analytics.v1.Dimension
-	13, // 16: likho.analytics.v1.GetBreakdownResponse.rows:type_name -> likho.analytics.v1.Row
-	5,  // 17: likho.analytics.v1.AnalyticsService.GetOverview:input_type -> likho.analytics.v1.GetOverviewRequest
-	9,  // 18: likho.analytics.v1.AnalyticsService.GetTimeseries:input_type -> likho.analytics.v1.GetTimeseriesRequest
-	12, // 19: likho.analytics.v1.AnalyticsService.GetBreakdown:input_type -> likho.analytics.v1.GetBreakdownRequest
-	8,  // 20: likho.analytics.v1.AnalyticsService.GetOverview:output_type -> likho.analytics.v1.GetOverviewResponse
-	11, // 21: likho.analytics.v1.AnalyticsService.GetTimeseries:output_type -> likho.analytics.v1.GetTimeseriesResponse
-	14, // 22: likho.analytics.v1.AnalyticsService.GetBreakdown:output_type -> likho.analytics.v1.GetBreakdownResponse
-	20, // [20:23] is the sub-list for method output_type
-	17, // [17:20] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	3,  // 16: likho.analytics.v1.GetBreakdownRequest.sort:type_name -> likho.analytics.v1.SortBy
+	14, // 17: likho.analytics.v1.GetBreakdownResponse.rows:type_name -> likho.analytics.v1.Row
+	4,  // 18: likho.analytics.v1.ListCallsRequest.window:type_name -> likho.analytics.v1.Window
+	5,  // 19: likho.analytics.v1.ListCallsRequest.facts:type_name -> likho.analytics.v1.Facts
+	3,  // 20: likho.analytics.v1.ListCallsRequest.sort:type_name -> likho.analytics.v1.SortBy
+	6,  // 21: likho.analytics.v1.AnalyticsService.GetOverview:input_type -> likho.analytics.v1.GetOverviewRequest
+	10, // 22: likho.analytics.v1.AnalyticsService.GetTimeseries:input_type -> likho.analytics.v1.GetTimeseriesRequest
+	13, // 23: likho.analytics.v1.AnalyticsService.GetBreakdown:input_type -> likho.analytics.v1.GetBreakdownRequest
+	16, // 24: likho.analytics.v1.AnalyticsService.ListCalls:input_type -> likho.analytics.v1.ListCallsRequest
+	9,  // 25: likho.analytics.v1.AnalyticsService.GetOverview:output_type -> likho.analytics.v1.GetOverviewResponse
+	12, // 26: likho.analytics.v1.AnalyticsService.GetTimeseries:output_type -> likho.analytics.v1.GetTimeseriesResponse
+	15, // 27: likho.analytics.v1.AnalyticsService.GetBreakdown:output_type -> likho.analytics.v1.GetBreakdownResponse
+	17, // 28: likho.analytics.v1.AnalyticsService.ListCalls:output_type -> likho.analytics.v1.ListCallsResponse
+	25, // [25:29] is the sub-list for method output_type
+	21, // [21:25] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_likho_analytics_v1_analytics_proto_init() }
@@ -1153,8 +1460,8 @@ func file_likho_analytics_v1_analytics_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_likho_analytics_v1_analytics_proto_rawDesc), len(file_likho_analytics_v1_analytics_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   12,
+			NumEnums:      4,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
